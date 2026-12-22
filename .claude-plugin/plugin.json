@@ -1,6 +1,6 @@
 {
   "name": "grand-to-ground",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "An adversarial, Lakatos-inspired research loop for AI-assisted social science. The research cycle turns a grand framework into one falsifiable question: parallel deduction, a three-critic tribunal, tick-to-approve plans. The Theory Forge builds a system: propositions gated one by one by a cold-start verifier, in a graph with cascade revocation. The writing line drafts papers from the record; a defender takes the author's side. \"Run G2G\" starts it; unattended runs are bounded by account usage.",
   "author": {
     "name": "Rick Ma"

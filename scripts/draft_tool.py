@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pg_check  # noqa: E402  (shared parsers: frontmatter, sections, registries, table cells, revisions)
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 EXIT_OK = 0
 EXIT_FLAGGED = 1
 EXIT_USAGE = 2

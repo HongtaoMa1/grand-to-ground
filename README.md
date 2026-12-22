@@ -3,7 +3,7 @@
 **An adversarial, Lakatos-inspired research loop for AI-assisted social science.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.0-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.5.1-blue.svg)](.claude-plugin/plugin.json)
 [![Methodology](https://img.shields.io/badge/methodology-G2G%20v3.2-navy.svg)](docs/METHODOLOGY.md)
 
 AI research systems that work in biology and machine learning assume a lab exists to close the loop. Social science has no lab — its experiments are history, its theories are built by deduction, and its hardest step is choosing the right question. G2G is a research methodology, packaged as a Claude plugin, for exactly that space: treat your grand framework as a **question generator**, converge each cycle onto one **identifiable, falsifiable question**, and let independent AI critics attack everything except what you explicitly chose to protect.
@@ -109,7 +109,7 @@ Not autonomous science — it will not write your paper or replace your judgment
 
 The full methodology paper is in [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) (v3.2 — the single source). The Chinese edition, [`docs/METHODOLOGY_zh.md`](docs/METHODOLOGY_zh.md), now ships in the repository, and the bilingual PDF is generated from the same source and distributed alongside releases. Related work: Google DeepMind's Co-Scientist (*Nature*, 2026), Sakana's AI Scientist-v2, the Stanford ideation study (arXiv:2409.04109), and — for the Forge — Danus (arXiv:2607.06447). G2G differs by targeting deduction-first, lab-free disciplines and by making the human gates and anti-dogma rules mechanical.
 
-See [`CHANGELOG.md`](CHANGELOG.md) for what changed in v0.5.0 and the problem behind each change.
+See [`CHANGELOG.md`](CHANGELOG.md) for what changed in v0.5.0 and the problem behind each change (0.5.1 only repairs three skill descriptions so that the package uploads).
 
 ## Provenance
 
@@ -125,7 +125,7 @@ The Theory Forge adapts a set of designs from **Danus** — the frenzymath team,
 
 If G2G helps your research, cite it (see [`CITATION.cff`](CITATION.cff)):
 
-> Ma, R. (2026). *Grand-to-Ground (G2G): An adversarial, Lakatos-inspired research loop for AI-assisted social science* (v0.5.0). https://github.com/HongtaoMa1/grand-to-ground
+> Ma, R. (2026). *Grand-to-Ground (G2G): An adversarial, Lakatos-inspired research loop for AI-assisted social science* (v0.5.1). https://github.com/HongtaoMa1/grand-to-ground
 
 ## License
 

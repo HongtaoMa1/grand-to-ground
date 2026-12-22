@@ -40,7 +40,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 THEORY_DIRNAME = "07_theory"
 NODE_DIRS = ("candidates", "propositions")
 REQUIRED_FIELDS = ("id", "kind", "status", "predecessors")

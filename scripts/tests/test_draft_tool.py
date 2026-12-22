@@ -322,7 +322,7 @@ class CheckCliTests(unittest.TestCase):
 
     def test_version(self):
         self.assertEqual(run_cli("--version").stdout.decode("utf-8").strip(), f"draft_tool {dt.VERSION}")
-        self.assertEqual(dt.VERSION, "0.5.0")
+        self.assertEqual(dt.VERSION, "0.5.1")
 
     def test_console_fallback_never_raises(self):
         with mock.patch.object(sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="cp1252")):

@@ -59,7 +59,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 CHARTER, HARD_CORE, DEFECTS = "00_programme.md", "01_hard-core.md", "06_process-defects.md"
 FILES = (CHARTER, HARD_CORE, DEFECTS)  # the 0.3.0 -> 0.4.0 step
 PRECEDENTS = "03_records/collision-precedents.md"  # the 0.4.0 -> 0.5.0 step

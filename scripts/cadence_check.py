@@ -35,7 +35,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 CHARTER, LOG, REGISTRY = "00_programme.md", "04_log.md", "02_question-registry.md"
 DEFAULT_M = 4
 EXIT_NO_STEER, EXIT_STEER, EXIT_USAGE = 0, 1, 2

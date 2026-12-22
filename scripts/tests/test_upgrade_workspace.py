@@ -403,7 +403,7 @@ class Step040Tests(TempMixin, unittest.TestCase):
         self.assertEqual(result["backups"], ["00_programme.v0.4.0.md", "collision-precedents.v0.4.0.md"])
         self.assertEqual((ws / "00_programme.v0.4.0.md").read_bytes(), before[uw.CHARTER])
         self.assertEqual((ws / "03_records" / "collision-precedents.v0.4.0.md").read_bytes(), before[uw.PRECEDENTS])
-        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.4.0 to 0.5.0 — 00_programme.md: "
+        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.4.0 to 0.5.1 — 00_programme.md: "
                                                      "methodology v3.1 → v3.2; 03_records/collision-precedents.md: "))
         self.assertEqual((result["exit_code"], result["left_as_is"]), (uw.EXIT_OK, []))
         self.assertIn("the sentence stands unless a freshly spawned defender has conceded", new_row)
@@ -442,7 +442,7 @@ class Step040Tests(TempMixin, unittest.TestCase):
         self.assertEqual(result["backups"], ["00_programme.v0.4.0.md"])
         self.assertEqual((ws / "00_programme.v0.4.0.md").read_bytes(), before[uw.CHARTER])
         self.assertFalse((ws / "03_records" / "collision-precedents.v0.4.0.md").exists())
-        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.4.0 to 0.5.0 — 00_programme.md: "
+        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.4.0 to 0.5.1 — 00_programme.md: "
                                                      "methodology v3.1 → v3.2 · backups: 00_programme.v0.4.0.md · "
                                                      "items left as is: 1 (listed below)"))
         self.assertEqual(result["exit_code"], uw.EXIT_DUE)
@@ -510,7 +510,7 @@ class Step040Tests(TempMixin, unittest.TestCase):
         (root / "g2g" / uw.PRECEDENTS).write_text(CR_HEAD + CR1_SEEDED + "\n", encoding="utf-8", newline="\n")
         result = uw.run(root / "g2g", check=False, today=TODAY)
         self.assertEqual(result["backups"], [*BACKUPS, "collision-precedents.v0.4.0.md"])
-        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.3.0 to 0.5.0 — "))
+        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.3.0 to 0.5.1 — "))
         self.assertEqual((root / "g2g" / uw.CHARTER).read_bytes(), (EN / "expected" / uw.CHARTER).read_bytes())
         self.assertTrue(text(root / "g2g" / uw.PRECEDENTS).endswith(uw.NEW_CR11_ROW.format(date=TODAY) + "\n"))
 
@@ -521,7 +521,7 @@ class CliTests(TempMixin, unittest.TestCase):
         result = run_cli(str(root))
         self.assertEqual(result.returncode, uw.EXIT_DUE, result.stderr)
         lines = result.stdout.decode("utf-8").splitlines()
-        self.assertTrue(lines[0].startswith("Settings upgraded from G2G 0.3.0 to 0.5.0 — 00_programme.md: "))
+        self.assertTrue(lines[0].startswith("Settings upgraded from G2G 0.3.0 to 0.5.1 — 00_programme.md: "))
         self.assertIn("· backups: 00_programme.v0.3.0.md, 01_hard-core.v0.3.0.md · items left as is: 3 (listed below) · "
                       "deleted lines that held more than the template's text: 3 (in full below).", lines[0])
         self.assertEqual([line.split(" · ")[0] for line in lines[1:]], ["left as is"] * 3 + ["deleted"] * 3)

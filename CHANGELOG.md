@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.1 — 2026-12-22 · plugin 0.5.1 (methodology v3.2 unchanged)
+
+A packaging fix. The 0.5.0 `.plugin` was refused at upload: two skill descriptions (`g2g-draft`, `g2g-tribunal`) ran over the 1024-character limit, and two (`g2g-draft`, `g2g-go`) carried a placeholder in angle brackets, which the upload validator reads as an XML tag. No rule, contract or script behaviour changes.
+
+- `g2g-draft`, `g2g-go`, `g2g-tribunal` — descriptions shortened and the angle-bracket placeholders removed; the trigger phrases are the same, and the one-line entry for a written product is quoted as "run G2G draft".
+- **New `scripts/tests/test_skill_frontmatter.py`** — every skill's name matches its folder, its description is at most 1024 characters and carries no angle brackets, and the manifest description is at most 500 characters. pytest: 145 tests.
+- Script versions follow the plugin: 0.5.1.
+
 ## v0.5.0 — 2026-12-22 · plugin 0.5.0 with methodology v3.2
 
 Methodology v3.1 → **v3.2**; plugin v0.4.0 → **v0.5.0** — a minor plugin version, because the change reaches the methodology's mechanisms and adds a skill, two agents and a script. One problem leads the release: the seats that find fault with a text were opened at every step, the seat that speaks for it only at some. 0.4.0 sent a claim to a fresh defense before it was weakened on an objection that showed no fault — but only in the tribunals, with the orchestrator judging whether a fault had been shown, and with no defender at all in a theory tribunal at exploratory severity. Adding a qualifier or a disclaimer did not count as weakening; briefs, outlines and style sheets could order defensive passages before a word was written; criticisms reached writers without the human's answers; and the engine had no writing step, so each written product was improvised — review seats opened one per checklist item and again after every revision, files scattered. The sources are defects logged in programmes running G2G and the human's own words. Every change below traces to a problem ID in the internal update plan (P1–P13 — not the cycle's phases P1–P8, which keep their names in the methodology).
