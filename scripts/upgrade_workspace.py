@@ -1,24 +1,38 @@
 #!/usr/bin/env python3
-"""upgrade_workspace.py - upgrade the settings of a Grand-to-Ground (G2G) 0.3.0 workspace to 0.4.0.
+"""upgrade_workspace.py - upgrade the settings of a Grand-to-Ground (G2G) 0.3.0 or 0.4.0 workspace to 0.5.0.
 
 g2g-go runs it at preflight (Step 0, item 5) once the preflight has passed and scripts can run:
 first with ``--check`` (writes nothing), then, when an upgrade is due, without it.  It changes only
-the recognised, mechanical 0.3.0 forms in three files of the ``g2g/`` workspace:
+recognised, mechanical old forms, in two steps.
+
+Step 0.3.0 -> 0.4.0 changes the recognised 0.3.0 forms in three files of the ``g2g/`` workspace:
 
 - ``00_programme.md`` (the charter): deletes the pre-authorized-defaults rows keyed
   ``round_token_budget_estimate`` and ``period_share``; replaces the 0.3.0 model-tiering table with
   the new one, mapping cells by role (the cells the project changed are kept); strikes every
   recognised sentence that lets the orchestrator move an agent one tier up or down for remaining
   budget; replaces the 0.3.0 budget-fence paragraph and the two 0.3.0 budget rows of the
-  unattended-case dispositions; and, when it upgrades anything, sets ``Methodology: G2G v3.0`` to v3.1.
+  unattended-case dispositions.
 - ``01_hard-core.md``: replaces the 0.3.0 U-series title and puts the rule line under it; the old
   table, its entries and their scopes are untouched.
 - ``06_process-defects.md``: deletes the rules the 0.3.0 template seeded, where they still read word
   for word as seeded, and any heading they leave empty.
 
+Step 0.4.0 -> 0.5.0 handles two things.  The charter's ``Methodology: G2G v3.0`` or ``v3.1`` line is
+itself an item due: while it is not v3.2 the upgrade is due, and it becomes v3.2 (a charter without
+a recognised methodology line triggers nothing here).  And ``03_records/collision-precedents.md``
+(skipped when absent): where the CR-1 row's ruling still reads as seeded and no CR-1.1 row exists,
+it appends the CR-1.1 row (the CR-1 row itself is never changed; the table is append-only); a CR-1
+ruling the project has changed is left as is and listed by the run that upgrades.  So a 0.4.0
+workspace is upgraded once (at least its methodology line), and a second run reports it current.
+
+When nothing is due, nothing is written.
+
 Anything else is left as is; what looks like an old form but is not recognised is listed, never
-guessed.  Before its first write to a file the script copies it to ``<name>.v0.3.0.md`` beside it,
-once; an existing backup is never overwritten.  A second run changes nothing.
+guessed.  Before its first write to a file the script copies it beside it, once: to
+``<name>.v0.3.0.md`` when the 0.3.0 step changes the file, to ``<name>.v0.4.0.md`` when only the
+0.4.0 step does (a charter whose only change is the methodology line included); an existing backup
+is never overwritten.  A second run changes nothing.
 
 Report: line 1 is the summary for the first line of the handoff notes; then, when an upgrade is due,
 one ``left as is`` line per unrecognised old form (and per kept tier cell that differs from the new
@@ -38,17 +52,21 @@ Pure standard library, Python >= 3.10, UTF-8 (a BOM and each file's line endings
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 CHARTER, HARD_CORE, DEFECTS = "00_programme.md", "01_hard-core.md", "06_process-defects.md"
-FILES = (CHARTER, HARD_CORE, DEFECTS)
-BACKUP_SUFFIX = ".v0.3.0.md"
-METHODOLOGY_FROM, METHODOLOGY_TO = "v3.0", "v3.1"
+FILES = (CHARTER, HARD_CORE, DEFECTS)  # the 0.3.0 -> 0.4.0 step
+PRECEDENTS = "03_records/collision-precedents.md"  # the 0.4.0 -> 0.5.0 step
+ALL_FILES = FILES + (PRECEDENTS,)
+BACKUP_SUFFIX = ".v0.3.0.md"  # a file the 0.3.0 step changes
+BACKUP_SUFFIX_040 = ".v0.4.0.md"  # a file only the 0.4.0 step changes
+METHODOLOGY_FROM, METHODOLOGY_TO = ("v3.0", "v3.1"), "v3.2"
 EXIT_OK, EXIT_DUE, EXIT_USAGE = 0, 1, 2  # EXIT_DUE: --check = upgrade due; upgrade = items left as is
 QUOTE_MAX = 100
 
@@ -103,6 +121,17 @@ NEW_U = (
     "the next question, an open default, what enters a record or a digest. An entry is added only when the "
     "human says a direction is standing or confirms the AI's reading — an AI paraphrase alone never adds one. "
     "No entry switches off a step the methodology makes mandatory or leaves a wrong fact uncorrected.",
+)
+#: T5 - the CR-1 ruling as seeded by the 0.3.0 and 0.4.0 templates, and the CR-1.1 row appended
+#: beside it (``{date}`` = the day of the upgrade).
+OLD_CR1_RULING = 'execute the kill; keep the replacement path offered by the "weaken" seat for use in rewriting'
+NEW_CR11_ROW = (
+    '| CR-1.1 | (revises CR-1) the same target sentence is ruled "kill" by one seat and "weaken" by another | the '
+    "defense conceded to both | the ruling that pins a fault governs (methodology §2): where the kill quotes a false "
+    'fact, number, citation or step, the sentence dies and the "weaken" seat\'s wording is kept as a suggestion for '
+    "the rewrite; where neither ruling pins a fault, the sentence stands unless a freshly spawned defender has "
+    "conceded, and the weakening is then listed for the human | methodology v3.2 (added by the settings upgrade) | "
+    "{date} |"
 )
 #: The note a struck tier-move sentence carries.
 VOID_NOTE = " (void from G2G 0.4.0: tiers follow the table; no tier changes for quota once a run starts)"
@@ -234,7 +263,7 @@ U_SERIES_RE = re.compile(r"(?<![A-Za-z])U\s*[-‐–—]?\s*(?:series|系列)", 
 STANDING_RE = re.compile(r"standing rulings|常设裁定", re.I)
 CLOSED_RE = re.compile(r"objection class(?:es)?\b.*\bclosed|closed\s+objection|关闭的?异议|异议.{0,12}关闭", re.I)
 SEEDED_HEADING_RE = re.compile(r"seeded rules|预置规则|预播规则|预设规则|种子规则", re.I)
-METHODOLOGY_RE = re.compile(r"((?:Methodology|方法论)[^\n]{0,16}?G2G\s*)v3\.0(?![.\d])", re.I)
+METHODOLOGY_RE = re.compile(r"((?:Methodology|方法论)[^\n]{0,16}?G2G\s*)(v3\.[01])(?![.\d])", re.I)
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 SEPARATOR_RE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
 LINE_RE = re.compile(r"([^\r\n]*)(\r\n|\n|\r|)")
@@ -299,8 +328,8 @@ SEEDED_HEADINGS = {"## Seeded rules (v2.0 defaults)", "## Seeded rules (v3.0 add
 class Doc:
     """A text file as lines with their own line ends, so that what is not edited is written back as found."""
 
-    def __init__(self, path: Path):
-        self.path, self.name = path, path.name
+    def __init__(self, path: Path, name: str | None = None):
+        self.path, self.name = path, name or path.name
         self.raw = path.read_bytes()
         self.bom = self.raw.startswith(b"\xef\xbb\xbf")
         text = (self.raw[3:] if self.bom else self.raw).decode("utf-8")
@@ -563,7 +592,7 @@ def bump_methodology(doc: Doc, res: Result) -> None:
         m = METHODOLOGY_RE.search(line[0])
         if m:
             line[0] = line[0][:m.start()] + m.group(1) + METHODOLOGY_TO + line[0][m.end():]
-            res.change(doc, f"methodology {METHODOLOGY_FROM} → {METHODOLOGY_TO}")
+            res.change(doc, f"methodology {m.group(2)} → {METHODOLOGY_TO}")
             return
 
 
@@ -613,6 +642,30 @@ def delete_seeded_rules(doc: Doc, res: Result) -> None:
                    + (f", {plural(emptied, 'emptied heading')} removed" if emptied else ""))
 
 
+# --- 03_records/collision-precedents.md (the 0.4.0 -> 0.5.0 step) --------------------------------
+
+def row_id(text: str) -> str:
+    return cells(text)[0].replace("*", "").replace("`", "").strip() if is_row(text) else ""
+
+
+def append_cr11(doc: Doc, res: Result, today: str) -> None:
+    """Where CR-1's ruling still reads as seeded and no CR-1.1 row exists, append CR-1.1 at the end of
+    CR-1's table; CR-1 itself is never changed.  A CR-1 the project has changed is listed."""
+    ids = [row_id(t) for t, _ in doc.lines]
+    if "CR-1" not in ids or "CR-1.1" in ids:
+        return
+    i = ids.index("CR-1")
+    row = cells(doc.text(i))
+    if len(row) < 4 or norm(row[3]) != norm(OLD_CR1_RULING):
+        res.leave(doc, "CR-1's ruling is not the seeded wording — compare it with the new CR-1 in templates.md")
+        return
+    end = i
+    while end < len(doc.lines) and is_row(doc.text(end)):
+        end += 1
+    doc.insert(end, [NEW_CR11_ROW.format(date=today)])
+    res.change(doc, "CR-1.1 appended (revises CR-1)")
+
+
 # --- Run ------------------------------------------------------------------------------------------
 
 def detect_workspace(arg: Path) -> Path:
@@ -624,9 +677,10 @@ def detect_workspace(arg: Path) -> Path:
     raise FileNotFoundError(f"no {CHARTER} found in {arg} or {arg / 'g2g'} (expected the g2g/ workspace)")
 
 
-def plan(workspace: Path) -> tuple[dict[str, Doc], Result, bool]:
-    """Read the three files and make every change in memory; nothing is written here."""
-    docs = {name: Doc(workspace / name) for name in FILES if (workspace / name).is_file()}
+def plan(workspace: Path, today: str | None = None) -> tuple[dict[str, Doc], Result, bool, set[str]]:
+    """Read the files and make every change in memory; nothing is written here.  Returns the files,
+    the result, whether an upgrade is due, and the files the 0.3.0 step changes."""
+    docs = {name: Doc(workspace / name, name) for name in ALL_FILES if (workspace / name).is_file()}
     res = Result()
     charter = docs[CHARTER]
     for step in (upgrade_tiering, strike_tier_moves, delete_budget_rows, replace_fence, replace_d3_rows):
@@ -635,22 +689,27 @@ def plan(workspace: Path) -> tuple[dict[str, Doc], Result, bool]:
         replace_u_title(docs[HARD_CORE], res)
     if DEFECTS in docs:
         delete_seeded_rules(docs[DEFECTS], res)
+    from_030 = set(res.changes)
+    if from_030:
+        from_030.add(CHARTER)  # the methodology line moves with the 0.3.0 step
+    if PRECEDENTS in docs:
+        append_cr11(docs[PRECEDENTS], res, today or datetime.date.today().isoformat())
+    bump_methodology(charter, res)  # an old methodology line is itself an item due (0.4.0 -> 0.5.0 step)
     due = bool(res.changes)
-    if due:
-        bump_methodology(charter, res)
-    return docs, res, due
+    return docs, res, due, from_030
 
 
-def backup_path(doc: Doc) -> Path:
-    return doc.path.with_name(doc.path.stem + BACKUP_SUFFIX)
+def backup_path(doc: Doc, suffix: str = BACKUP_SUFFIX) -> Path:
+    return doc.path.with_name(doc.path.stem + suffix)
 
 
-def run(workspace: Path, check: bool) -> dict[str, object]:
-    docs, res, due = plan(workspace)
-    changed = [docs[name] for name in FILES if name in docs and docs[name].render() != docs[name].raw]
+def run(workspace: Path, check: bool, today: str | None = None) -> dict[str, object]:
+    docs, res, due, from_030 = plan(workspace, today)
+    old_version = "0.3.0" if from_030 else "0.4.0"
+    changed = [docs[name] for name in ALL_FILES if name in docs and docs[name].render() != docs[name].raw]
     backups, written = [], []
     for doc in changed:
-        backup = backup_path(doc)
+        backup = backup_path(doc, BACKUP_SUFFIX if doc.name in from_030 else BACKUP_SUFFIX_040)
         existed = backup.exists()
         backups.append(backup.name + (" (existing, kept)" if existed else ""))
         if check:
@@ -660,18 +719,19 @@ def run(workspace: Path, check: bool) -> dict[str, object]:
                 fh.write(doc.raw)
         doc.path.write_bytes(doc.render())
         written.append(doc.name)
-    parts = "; ".join(f"{name}: {', '.join(res.changes[name])}" for name in FILES if name in res.changes)
+    parts = "; ".join(f"{name}: {', '.join(res.changes[name])}" for name in ALL_FILES if name in res.changes)
     if not due:
         res.left.clear()  # items left as is belong to an upgrade; reported once, by the run that upgrades
     left = len(res.left)
     if not due:
-        summary = "Settings current — no G2G 0.3.0 settings to upgrade; nothing written."
+        summary = "Settings current — no older settings to upgrade; nothing written."
     else:
         if check:
-            summary = (f"Settings upgrade due — G2G 0.3.0 settings found; the upgrade would make these changes: "
-                       f"{parts} · backups it would make: {', '.join(backups)} · nothing written")
+            summary = (f"Settings upgrade due — G2G {old_version} settings found; the upgrade would make these "
+                       f"changes: {parts} · backups it would make: {', '.join(backups)} · nothing written")
         else:
-            summary = f"Settings upgraded from G2G 0.3.0 to {VERSION} — {parts} · backups: {', '.join(backups)}"
+            summary = (f"Settings upgraded from G2G {old_version} to {VERSION} — {parts} · "
+                       f"backups: {', '.join(backups)}")
         summary += f" · items left as is: {left}" + (" (listed below)" if left else "")
         if res.deleted:
             summary += f" · deleted lines that held more than the template's text: {len(res.deleted)} (in full below)"
@@ -681,7 +741,7 @@ def run(workspace: Path, check: bool) -> dict[str, object]:
     else:
         code = EXIT_DUE if due and left else EXIT_OK
     return {"version": VERSION, "workspace": str(workspace), "mode": "check" if check else "upgrade", "due": due,
-            "summary": summary, "changes": {n: res.changes[n] for n in FILES if n in res.changes},
+            "summary": summary, "changes": {n: res.changes[n] for n in ALL_FILES if n in res.changes},
             "backups": backups, "written": written,
             "left_as_is": [{"file": f, "item": item} for f, item in res.left],
             "deleted": [{"file": f, "text": text} for f, text in res.deleted],
@@ -730,7 +790,8 @@ def _console_safe(text: str, utf8_console: bool) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="upgrade_workspace.py",
-        description="Upgrade a G2G 0.3.0 workspace's settings to 0.4.0. Exit code with --check: 0 = current, "
+        description="Upgrade a G2G 0.3.0 or 0.4.0 workspace's settings to 0.5.0 (a charter methodology line "
+                    "still at v3.0 or v3.1 is itself an item due). Exit code with --check: 0 = current, "
                     "1 = upgrade due; without it: 0 = upgraded (or nothing to do), 1 = upgraded with items left "
                     "as is; 2 = usage or IO error.")
     parser.add_argument("workspace", help="the g2g/ folder, or the folder that contains it")

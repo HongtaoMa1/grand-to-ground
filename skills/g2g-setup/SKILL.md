@@ -7,7 +7,7 @@ description: Initialize a Grand-to-Ground (G2G) research programme in the curren
 
 Initialize a Grand-to-Ground research programme. G2G treats the researcher's grand theoretical framework as a question generator and runs in two operating modes: the **research cycle** (one conclusion card per round, P0–P8) and the **Theory Forge** (propositions deduced one by one, verified one by one by a cold-start gate, and entered one by one into a dependency graph with cascade revocation). A programme may open either mode or both. This skill creates the persistent state that every other G2G skill reads and writes. After setup the programme has exactly one entry point: the user says **"run G2G"** (the g2g-go skill), which reads the state and decides what to do.
 
-Spec: `docs/METHODOLOGY.md` v3.1 — §3 P3 (formal axiom IDs A-/D-, pending vs ratified), §3b.3 (Forge directory layout), §7 (unattended protocol, model tiering, environment preflight, device gate), §10 (setup questions), Appendix B (ID series), Appendix C (Forge templates), Appendix D (model tiering, pre-authorized defaults, unattended-case dispositions). Where this file and the methodology differ, the methodology wins. All file templates are in `references/templates.md`.
+Spec: `docs/METHODOLOGY.md` v3.2 — §3 P3 (formal axiom IDs A-/D-, pending vs ratified), §3b.3 (Forge directory layout), §7 (unattended protocol, model tiering, environment preflight, device gate), §10 (setup questions), Appendix B (ID series), Appendix C (Forge templates), Appendix D (model tiering, pre-authorized defaults, unattended-case dispositions). Where this file and the methodology differ, the methodology wins. All file templates are in `references/templates.md`.
 
 ## Step 0 — Environment preflight
 
@@ -19,7 +19,7 @@ Look for a `g2g/` directory in the working folder. If it exists and contains `00
 
 - **v1** — no severity tier in the charter, no `05_plans/`.
 - **v2** — severity tier present; no `Programme modes` section in the charter, no `07_theory/`.
-- **v3** — `Programme modes` section present; a 0.3.0 workspace is upgraded by `scripts/upgrade_workspace.py`, which g2g-go runs at preflight — asked to migrate one, run it (`python "${CLAUDE_PLUGIN_ROOT}/scripts/upgrade_workspace.py" g2g`) rather than report nothing to do.
+- **v3** — `Programme modes` section present; a 0.3.0 or 0.4.0 workspace is upgraded by `scripts/upgrade_workspace.py`, which g2g-go runs at preflight — asked to migrate one, run it (`python "${CLAUDE_PLUGIN_ROOT}/scripts/upgrade_workspace.py" g2g`) rather than report nothing to do.
 
 A v1 or v2 workspace — or a v3 one that now opens the Forge without `07_theory/` — is offered migration (Step 7). Old records are never rewritten.
 
@@ -66,6 +66,7 @@ Create the `g2g/` directory with these files, filling templates from `references
   **Empty folders** — `07_theory/candidates/`, `07_theory/propositions/`, `07_theory/elaborations/` and `07_theory/verifications/` — are created with an empty `.gitkeep` file, **never a README**: the check script parses every `.md` in the three node folders (`candidates/`, `propositions/`, `verifications/`) as a node or a verification record, so any prose file there becomes a `BAD_FRONTMATTER` violation.
   Never pre-create node files: a file exists in `propositions/` only with a passing verification record in hand (authority by construction).
   `graph-index.md` is written **exactly as `pg_check.py --regen-index` renders an empty graph** — the template block with `Nodes: 0 (propositions/ 0 · candidates/ 0)` and the header row only — so the first regeneration reports "unchanged" instead of a spurious diff; where the script can run, generating it with `python "${CLAUDE_PLUGIN_ROOT}/scripts/pg_check.py" g2g --regen-index` right after scaffolding is the surest way.
+- `g2g/08_drafts/` — written products, one folder per product (created by g2g-draft on first use).
 
 ## Step 4 — Fact-check before ratifying
 
@@ -81,7 +82,7 @@ Offer to append a short G2G section to the project's `CLAUDE.md` (or equivalent 
 
 ```markdown
 ## Grand-to-Ground (G2G)
-This project runs a G2G research programme in `g2g/`. Single entry point: say **"run G2G"** (or "continue the programme") — it reads the state and decides what to do; name a mode to override ("run G2G cycle", "run G2G, micro layer only", "G2G status").
+This project runs a G2G research programme in `g2g/`. Single entry point: say **"run G2G"** (or "continue the programme") — it reads the state and decides what to do; name a mode to override ("run G2G cycle", "run G2G, micro layer only", "run G2G draft <name>", "G2G status").
 Reading order every session: `g2g/00_programme.md` → the highest-numbered plan in `g2g/05_plans/` → the latest verdict in `g2g/03_records/` → (if the Forge is open) the newest entry of `g2g/07_theory/guidance.md`.
 This section never names a version or round number — the highest-numbered file is current.
 {If a device gate is set:} Write only on **<hostname>**; on any other machine the session is read-only (report, write nothing).
@@ -100,7 +101,7 @@ Migration adds; it never rewrites. Cards, verdicts, plans, registry rows, log en
 **v2 → v3:**
 1. Detect: no `Programme modes` section in `00_programme.md`, and/or no `07_theory/` while the user wants the Forge.
 2. Ask questions 11–15 (defaults if skipped: modes cycle · mathematical system no · `unattended: false` · D.1 table as printed · no device gate). Do not re-ask questions 1–10; their answers already stand in the charter.
-3. **Charter**: append the missing sections — Programme modes, Builds a mathematical system, First forge layer, Symbol register, Model tiering, Pre-authorized defaults, Unattended-case dispositions, Device gate — after the existing ones; add the v3 rows to the ID legend without deleting old rows. If the legacy legend used `A-#` in the v2 sense ("added axiom"), keep that row, add the v3 row (`A-NN` = formal axiom), and flag the collision in the migration report for the human to resolve by renaming at registration (Appendix B). Update the `Methodology:` header line to v3.1 — that line is the layout marker, not a record.
+3. **Charter**: append the missing sections — Programme modes, Builds a mathematical system, First forge layer, Symbol register, Model tiering, Pre-authorized defaults, Unattended-case dispositions, Device gate — after the existing ones; add the v3 rows to the ID legend without deleting old rows. If the legacy legend used `A-#` in the v2 sense ("added axiom"), keep that row, add the v3 row (`A-NN` = formal axiom), and flag the collision in the migration report for the human to resolve by renaming at registration (Appendix B). Update the `Methodology:` header line to v3.2 — that line is the layout marker, not a record.
 4. **Records**: add `03_records/collision-precedents.md` seeded with CR-1; add to `01_hard-core.md` the `Interpretive readings awaiting ruling (I-series)` section and the pointer-table form of `Pending axiom proposals` (template) where missing — existing rows stay.
 5. **Forge directory**: per the Step 3 rule — full `07_theory/` if the modes now include forge; `axioms.md` + `glossary.md` only if cycle-only with a mathematical system; nothing otherwise. Extract `pending` A-/D- candidates from the existing hard core and declared assumptions (Step 4) — never mark them `ratified` on the strength of the old ratification; the formal ID is a new object the human ratifies once.
 6. **Entry file**: if the project's entry file has a G2G section, offer to update its reading order and add the "run G2G" line (Step 5); never insert a version number.

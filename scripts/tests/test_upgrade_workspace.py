@@ -1,4 +1,4 @@
-"""Unit tests for scripts/upgrade_workspace.py (the G2G 0.3.0 -> 0.4.0 settings upgrade).
+"""Unit tests for scripts/upgrade_workspace.py (the G2G 0.3.0 / 0.4.0 -> 0.5.0 settings upgrade).
 
 Run from the plugin root:  python -m pytest -q scripts/tests
 
@@ -13,6 +13,7 @@ fixture_upgrade_zh/           - a Chinese 0.3.0 workspace: the plugin's Chinese 
 fixture_upgrade_unrecognised/ - forms the script does not recognise (an extra tier row, a tier sentence without a
                                 quota word, another fence paragraph, another budget row, another U title); only
                                 the period_share row is recognised
+The 0.4.0 -> 0.5.0 step (03_records/collision-precedents.md) is tested on workspaces built in the test.
 """
 from __future__ import annotations
 
@@ -66,12 +67,26 @@ class TempMixin:
         (tmp / "g2g").mkdir()
         (tmp / "g2g" / uw.CHARTER).write_text(charter, encoding="utf-8", newline="\n")
         for name, body in others.items():
+            (tmp / "g2g" / name).parent.mkdir(parents=True, exist_ok=True)
             (tmp / "g2g" / name).write_text(body, encoding="utf-8", newline="\n")
         return tmp / "g2g"
 
 
 def old_charter(table: list[str], rules: str = uw.OLD_TIER_RULES) -> str:
     return "# Charter\n**Methodology:** G2G v3.0\n\n## Model tiering\n" + "\n".join(table) + f"\n\n{rules}\n\n## Device gate\ndevice_gate: none\n"
+
+
+#: A 0.4.0 charter: the new tiering block, methodology v3.1.
+CHARTER_040 = old_charter(list(uw.NEW_TIER_BLOCK[:-2]), uw.NEW_TIER_BLOCK[-1]).replace("G2G v3.0", "G2G v3.1")
+#: A current (0.5.0) charter: the same with methodology v3.2.
+CHARTER_050 = CHARTER_040.replace("G2G v3.1", "G2G v3.2")
+CURRENT = "Settings current — no older settings to upgrade; nothing written."
+CR_HEAD = ("# Critic-collision precedents (CR-series; append-only; loaded into every tribunal)\n\n"
+           "| ID | pattern (which seats, which verdicts collide) | defense outcome | provisional ruling | first seen | date |\n"
+           "|---|---|---|---|---|---|\n")
+CR1_SEEDED = (f'| CR-1 | the same target sentence is ruled "kill" by one seat and "weaken" by another | the defense '
+              f"conceded to both | {uw.OLD_CR1_RULING} | methodology v3.0 (seeded at setup) | 2026-06-01 |")
+TODAY = "2026-12-22"
 
 
 class ConstantTests(unittest.TestCase):
@@ -198,10 +213,8 @@ class TieringTests(TempMixin, unittest.TestCase):
         self.assertTrue(result["left_as_is"][0]["item"].startswith('tiering table not recognised (header "| Role |'))
 
     def test_the_new_table_is_untouched(self):
-        charter = old_charter(list(uw.NEW_TIER_BLOCK[:-2]), uw.NEW_TIER_BLOCK[-1])
-        result, after = self.upgrade(charter)
-        self.assertEqual((after, result["due"], result["summary"]), (charter, False, "Settings current — no G2G 0.3.0 "
-                                                                     "settings to upgrade; nothing written."))
+        result, after = self.upgrade(CHARTER_050)
+        self.assertEqual((after, result["due"], result["summary"]), (CHARTER_050, False, CURRENT))
 
 
 class RowAndTitleTests(TempMixin, unittest.TestCase):
@@ -285,7 +298,7 @@ class FixtureTests(TempMixin, unittest.TestCase):
         self.assertNotIn("Budget fence", charter)  # a charter without a fence paragraph gets none
         self.assertNotIn("round_token_budget_estimate", charter)
         self.assertNotIn("period_share", charter)
-        self.assertIn("**方法论：** G2G v3.1", charter)
+        self.assertIn("**方法论：** G2G v3.2", charter)
         self.assertIn("\n".join(uw.NEW_U) + "\n| 编号 | 日期 | 裁定 | 范围 |", text(root / "g2g" / uw.HARD_CORE))
         self.assertEqual((root / "g2g" / uw.DEFECTS).read_bytes(), (ZH / "g2g" / uw.DEFECTS).read_bytes())
         self.assertFalse((root / "g2g" / BACKUPS[2]).exists())
@@ -303,7 +316,7 @@ class FixtureTests(TempMixin, unittest.TestCase):
         before = files(root)
         result = uw.run(root / "g2g", check=False)
         self.assertEqual(result["exit_code"], uw.EXIT_DUE)
-        self.assertEqual(result["changes"], {uw.CHARTER: ["1 budget row deleted (period_share)", "methodology v3.0 → v3.1"]})
+        self.assertEqual(result["changes"], {uw.CHARTER: ["1 budget row deleted (period_share)", "methodology v3.0 → v3.2"]})
         self.assertEqual([i["item"].split(" (")[0].split(" — ")[0] for i in result["left_as_is"]],
                          ["tiering table not recognised", "tier-change sentence without a quota word or not a permission",
                           "budget-fence paragraph not in the 0.3.0 wording", "budget row not recognised",
@@ -374,13 +387,141 @@ class FixtureTests(TempMixin, unittest.TestCase):
         self.assertEqual(set(result["changes"]), {uw.CHARTER, uw.DEFECTS})
 
 
+class Step040Tests(TempMixin, unittest.TestCase):
+    """The 0.4.0 -> 0.5.0 step: CR-1.1 appended to 03_records/collision-precedents.md."""
+
+    def test_a_0_4_0_workspace_with_the_seeded_cr1_gets_cr11(self):
+        tail = "\nA note under the table.\n"
+        ws = self.workspace(CHARTER_040, **{uw.PRECEDENTS: CR_HEAD + CR1_SEEDED + "\n" + tail})
+        before = files(ws)
+        result = uw.run(ws, check=False, today=TODAY)
+        new_row = uw.NEW_CR11_ROW.format(date=TODAY)
+        self.assertEqual(text(ws / uw.PRECEDENTS), CR_HEAD + CR1_SEEDED + "\n" + new_row + "\n" + tail)
+        self.assertIn("**Methodology:** G2G v3.2\n", text(ws / uw.CHARTER))
+        self.assertEqual(result["changes"], {uw.PRECEDENTS: ["CR-1.1 appended (revises CR-1)"],
+                                             uw.CHARTER: ["methodology v3.1 → v3.2"]})
+        self.assertEqual(result["backups"], ["00_programme.v0.4.0.md", "collision-precedents.v0.4.0.md"])
+        self.assertEqual((ws / "00_programme.v0.4.0.md").read_bytes(), before[uw.CHARTER])
+        self.assertEqual((ws / "03_records" / "collision-precedents.v0.4.0.md").read_bytes(), before[uw.PRECEDENTS])
+        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.4.0 to 0.5.0 — 00_programme.md: "
+                                                     "methodology v3.1 → v3.2; 03_records/collision-precedents.md: "))
+        self.assertEqual((result["exit_code"], result["left_as_is"]), (uw.EXIT_OK, []))
+        self.assertIn("the sentence stands unless a freshly spawned defender has conceded", new_row)
+        after = files(ws)
+        second = uw.run(ws, check=False, today="2027-01-01")
+        self.assertEqual((files(ws), second["due"]), (after, False))  # a second run changes nothing
+
+    def test_a_missing_final_newline_stays_missing(self):
+        ws = self.workspace(CHARTER_040, **{uw.PRECEDENTS: CR_HEAD + CR1_SEEDED})
+        uw.run(ws, check=False, today=TODAY)
+        self.assertEqual(text(ws / uw.PRECEDENTS), CR_HEAD + CR1_SEEDED + "\n" + uw.NEW_CR11_ROW.format(date=TODAY))
+
+    def test_an_annotated_cr1_is_left_as_is_and_listed(self):
+        annotated = CR1_SEEDED.replace(uw.OLD_CR1_RULING, uw.OLD_CR1_RULING + " — unless the human rules otherwise")
+        body = CR_HEAD + annotated + "\n"
+        ws = self.workspace(old_charter(list(uw.OLD_TIER_TABLE)), **{uw.PRECEDENTS: body})  # a 0.3.0 charter: due
+        result = uw.run(ws, check=False, today=TODAY)
+        self.assertEqual(text(ws / uw.PRECEDENTS), body)
+        self.assertNotIn(uw.PRECEDENTS, result["changes"])
+        self.assertIn({"file": uw.PRECEDENTS, "item": "CR-1's ruling is not the seeded wording — compare it with the "
+                                                      "new CR-1 in templates.md"}, result["left_as_is"])
+        self.assertFalse((ws / "03_records" / "collision-precedents.v0.4.0.md").exists())
+        self.assertEqual(result["exit_code"], uw.EXIT_DUE)
+        # a 0.4.0 charter, nothing else to change: the methodology line makes the upgrade due, so the changed
+        # CR-1 is listed by this run; CR-1 is untouched and no CR-1.1 is added
+        ws = self.workspace(CHARTER_040, **{uw.PRECEDENTS: body})
+        before = files(ws)
+        result = uw.run(ws, check=False, today=TODAY)
+        self.assertTrue(result["due"])
+        self.assertEqual(text(ws / uw.CHARTER), CHARTER_050)
+        self.assertEqual(text(ws / uw.PRECEDENTS), body)
+        self.assertNotIn("| CR-1.1 |", text(ws / uw.PRECEDENTS))
+        self.assertEqual(result["changes"], {uw.CHARTER: ["methodology v3.1 → v3.2"]})
+        self.assertEqual(result["left_as_is"], [{"file": uw.PRECEDENTS, "item": "CR-1's ruling is not the seeded "
+                                                 "wording — compare it with the new CR-1 in templates.md"}])
+        self.assertEqual(result["backups"], ["00_programme.v0.4.0.md"])
+        self.assertEqual((ws / "00_programme.v0.4.0.md").read_bytes(), before[uw.CHARTER])
+        self.assertFalse((ws / "03_records" / "collision-precedents.v0.4.0.md").exists())
+        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.4.0 to 0.5.0 — 00_programme.md: "
+                                                     "methodology v3.1 → v3.2 · backups: 00_programme.v0.4.0.md · "
+                                                     "items left as is: 1 (listed below)"))
+        self.assertEqual(result["exit_code"], uw.EXIT_DUE)
+        after = files(ws)
+        second = uw.run(ws, check=False, today=TODAY)  # a second run: current, nothing written, nothing listed
+        self.assertEqual((files(ws), second["due"], second["left_as_is"], second["summary"]),
+                         (after, False, [], CURRENT))
+
+    def test_an_existing_cr11_is_not_repeated(self):
+        body = CR_HEAD + CR1_SEEDED + "\n" + uw.NEW_CR11_ROW.format(date="2026-12-01") + "\n"
+        ws = self.workspace(CHARTER_050, **{uw.PRECEDENTS: body})
+        before = files(ws)
+        result = uw.run(ws, check=False, today=TODAY)
+        self.assertEqual((files(ws), result["due"], result["summary"]), (before, False, CURRENT))
+
+    def test_no_precedent_table_nothing_happens(self):
+        ws = self.workspace(CHARTER_050)
+        before = files(ws)
+        result = uw.run(ws, check=False, today=TODAY)
+        self.assertEqual((files(ws), result["due"], result["exit_code"]), (before, False, uw.EXIT_OK))
+        ws = self.workspace(CHARTER_050, **{uw.PRECEDENTS: CR_HEAD})  # a table without CR-1
+        before = files(ws)
+        self.assertEqual((uw.run(ws, check=False, today=TODAY)["due"], files(ws)), (False, before))
+
+    def test_an_old_methodology_line_alone_is_due(self):
+        for old in ("v3.0", "v3.1"):
+            charter = CHARTER_050.replace("G2G v3.2", f"G2G {old}")
+            ws = self.workspace(charter, **{uw.PRECEDENTS: CR_HEAD})
+            before = files(ws)
+            checked = uw.run(ws, check=True, today=TODAY)
+            self.assertEqual((checked["due"], checked["exit_code"], files(ws)), (True, uw.EXIT_DUE, before), old)
+            self.assertTrue(checked["summary"].startswith("Settings upgrade due — G2G 0.4.0 settings found; "), old)
+            result = uw.run(ws, check=False, today=TODAY)
+            self.assertEqual(text(ws / uw.CHARTER), CHARTER_050, old)  # that one line, nothing else
+            self.assertEqual((result["changes"], result["backups"], result["left_as_is"], result["exit_code"]),
+                             ({uw.CHARTER: [f"methodology {old} → v3.2"]}, ["00_programme.v0.4.0.md"], [], uw.EXIT_OK),
+                             old)
+            self.assertEqual((ws / "00_programme.v0.4.0.md").read_bytes(), before[uw.CHARTER], old)
+            self.assertEqual(text(ws / uw.PRECEDENTS), CR_HEAD, old)
+            after = files(ws)
+            second = uw.run(ws, check=False, today=TODAY)
+            self.assertEqual((files(ws), second["due"], second["summary"]), (after, False, CURRENT), old)
+
+    def test_no_methodology_line_triggers_nothing(self):
+        charter = CHARTER_050.replace("**Methodology:** G2G v3.2\n", "")
+        self.assertNotIn("Methodology", charter)
+        ws = self.workspace(charter)
+        before = files(ws)
+        result = uw.run(ws, check=False, today=TODAY)
+        self.assertEqual((files(ws), result["due"], result["summary"]), (before, False, CURRENT))
+
+    def test_check_exit_codes(self):
+        ws = self.workspace(CHARTER_040, **{uw.PRECEDENTS: CR_HEAD + CR1_SEEDED + "\n"})
+        before = files(ws)
+        result = run_cli(str(ws), "--check")
+        self.assertEqual((result.returncode, files(ws)), (uw.EXIT_DUE, before))
+        self.assertTrue(result.stdout.decode("utf-8").startswith("Settings upgrade due — G2G 0.4.0 settings found; "))
+        self.assertEqual(run_cli(str(ws)).returncode, uw.EXIT_OK)
+        self.assertIn("| CR-1.1 |", text(ws / uw.PRECEDENTS))
+        self.assertEqual(run_cli(str(ws), "--check").returncode, uw.EXIT_OK)
+
+    def test_backup_suffixes_in_a_0_3_0_workspace(self):
+        root = self.copy_fixture(EN)
+        (root / "g2g" / "03_records").mkdir()
+        (root / "g2g" / uw.PRECEDENTS).write_text(CR_HEAD + CR1_SEEDED + "\n", encoding="utf-8", newline="\n")
+        result = uw.run(root / "g2g", check=False, today=TODAY)
+        self.assertEqual(result["backups"], [*BACKUPS, "collision-precedents.v0.4.0.md"])
+        self.assertTrue(result["summary"].startswith("Settings upgraded from G2G 0.3.0 to 0.5.0 — "))
+        self.assertEqual((root / "g2g" / uw.CHARTER).read_bytes(), (EN / "expected" / uw.CHARTER).read_bytes())
+        self.assertTrue(text(root / "g2g" / uw.PRECEDENTS).endswith(uw.NEW_CR11_ROW.format(date=TODAY) + "\n"))
+
+
 class CliTests(TempMixin, unittest.TestCase):
     def test_report_layout(self):
         root = self.copy_fixture(ZH)
         result = run_cli(str(root))
         self.assertEqual(result.returncode, uw.EXIT_DUE, result.stderr)
         lines = result.stdout.decode("utf-8").splitlines()
-        self.assertTrue(lines[0].startswith("Settings upgraded from G2G 0.3.0 to 0.4.0 — 00_programme.md: "))
+        self.assertTrue(lines[0].startswith("Settings upgraded from G2G 0.3.0 to 0.5.0 — 00_programme.md: "))
         self.assertIn("· backups: 00_programme.v0.3.0.md, 01_hard-core.v0.3.0.md · items left as is: 3 (listed below) · "
                       "deleted lines that held more than the template's text: 3 (in full below).", lines[0])
         self.assertEqual([line.split(" · ")[0] for line in lines[1:]], ["left as is"] * 3 + ["deleted"] * 3)

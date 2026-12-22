@@ -1,6 +1,6 @@
 # G2G Programme Charter
 
-**Initialized:** 2026-03-02 · **Discipline:** economic history (fictional fixture) · **Status:** cycle phase · **Methodology:** G2G v3.1
+**Initialized:** 2026-03-02 · **Discipline:** economic history (fictional fixture) · **Status:** cycle phase · **Methodology:** G2G v3.2
 
 ## Vision (P0, verbatim)
 Why did the lamp-keepers' guilds of a fictional coast keep charging harbour fees for forty years after automatic lamps made the keepers unnecessary?

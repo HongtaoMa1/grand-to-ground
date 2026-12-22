@@ -1,8 +1,8 @@
 # G2G workspace file templates (v3)
 
-**Legend — which template belongs to which skill:** g2g-setup → `00_programme.md` (with its D.1 / D.2 / D.3 tables), `01_hard-core.md`, `02_question-registry.md`, `03_records/contradiction-log.md`, `03_records/literature-ledger.md`, `03_records/collision-precedents.md`, `04_log.md`, `06_process-defects.md`, and the empty Forge files `07_theory/axioms.md`, `glossary.md`, `graph-index.md`, `dead-ends.md`, `conjectures.md`, `guidance.md`, `forge-log.md` · g2g-cycle → conclusion card · g2g-tribunal → tribunal verdict (#NN / ST-NN), theory-tribunal verdict (TT-NN), collision-precedent rows · g2g-plan → research plan, decision bar (`05_plans/decision-bar.md`, written by every skill that queues an item), collaborator one-pager and call notes · g2g-forge → proposition node (C.1), verification record (C.2, written by g2g-verifier), dead-end / conjecture / guidance entries (C.3), elaboration snapshot (E-xxx), forge-log entry, glossary and graph-index rows · g2g-go → reads the charter's Pre-authorized defaults, Unattended-case dispositions, and Device gate sections.
+**Legend — which template belongs to which skill:** g2g-setup → `00_programme.md` (with its D.1 / D.2 / D.3 tables), `01_hard-core.md`, `02_question-registry.md`, `03_records/contradiction-log.md`, `03_records/literature-ledger.md`, `03_records/collision-precedents.md`, `04_log.md`, `06_process-defects.md`, and the empty Forge files `07_theory/axioms.md`, `glossary.md`, `graph-index.md`, `dead-ends.md`, `conjectures.md`, `guidance.md`, `forge-log.md` · g2g-cycle → conclusion card · g2g-tribunal → tribunal verdict (#NN / ST-NN), theory-tribunal verdict (TT-NN), collision-precedent rows · g2g-plan → research plan, decision bar (`05_plans/decision-bar.md`, written by every skill that queues an item), collaborator one-pager and call notes (made on the writing line) · g2g-draft → pack and review table (`08_drafts/<name>/pack.md`, `review.md`) · g2g-forge → proposition node (C.1), verification record (C.2, written by g2g-verifier), dead-end / conjecture / guidance entries (C.3), elaboration snapshot (E-xxx), forge-log entry, glossary and graph-index rows · g2g-go → reads the charter's Pre-authorized defaults, Unattended-case dispositions, and Device gate sections.
 
-Fill `{placeholders}` from the intake interview. Keep files in English unless the user works in another language — then mirror their language, except the keys, which stay in English exactly as written: frontmatter field names, ID series, and the headings and keys that scripts and skills parse (listed in `scripts/README.md`). Spec: `docs/METHODOLOGY.md` v3.1; the Forge templates below (C.1–C.3) follow its Appendix C verbatim in structure and field names.
+Fill `{placeholders}` from the intake interview. Keep files in English unless the user works in another language — then mirror their language, except the keys, which stay in English exactly as written: frontmatter field names, ID series, and the headings and keys that scripts and skills parse (listed in `scripts/README.md`). Spec: `docs/METHODOLOGY.md` v3.2; the Forge templates below (C.1–C.3) follow its Appendix C verbatim in structure and field names.
 
 ---
 
@@ -13,7 +13,7 @@ Fill `{placeholders}` from the intake interview. Keep files in English unless th
 ```markdown
 # G2G Programme Charter
 
-**Initialized:** {date} · **Discipline:** {discipline} · **Status:** {phase} · **Methodology:** G2G v3.1
+**Initialized:** {date} · **Discipline:** {discipline} · **Status:** {phase} · **Methodology:** G2G v3.2
 
 ## Vision (P0, verbatim)
 {user's vision text, unedited — or a verbatim core plus pointers to where the rest lives}
@@ -40,6 +40,9 @@ first_forge_layer: {layer name | branch | target theorem | unset}
 
 ## Field conventions and standing directions
 {the user's answers to setup question 6, verbatim, e.g. "pre-registration rituals are rare in empirical finance" — U- entries point here}
+
+## Writing rules (the human's own)
+{voice, terminology, where a required disclosure goes — verbatim, or readings the human confirmed; or "none yet". g2g-draft copies them into every pack. The orchestrator adds nothing here on its own: a rule it would like is a proposal in the decision bar.}
 
 ## External collaborator
 {name, role — or "none". Rulings archived verbatim; materials via g2g-plan.}
@@ -149,6 +152,7 @@ Two things never loosen with `unattended: true`: axioms are never ratified by th
 | `[INTERP]` ruled against by the human | Amend or revoke the A-/D-/node the reading produced; cascade from it; log the I- number with the ruling (one line in `03_records/contradiction-log.md`) |
 | Usage at 80% (the all-models weekly reading), or the X% the human named at launch | Wind down: update the handoff first, finish the item in hand (Forge: gate the candidates already submitted, repairs included), open no new item or deducer — skipped if the human said "run it full" or "run it out" at launch |
 | Usage at 100%, or any platform limit hit (e.g. one model's own quota) | Stop; the handoff is already on disk; the human resets and resumes |
+| A review's defense could not run (usage, a platform limit, a seat that failed) | Its pinned corrections may be made; every other finding stays inert and the text stands (methodology §2); the resume line names the defense as the next step |
 | Per-round submission cap reached | Stop accepting submissions; leftovers wait in `candidates/` for the next guidance |
 | The guidance conflicts with the dead-end library | Stop that direction; leave the question for the human |
 | Environment preflight fails (device / directory / writability) | Read-only mode: write no files, only report |
@@ -163,7 +167,7 @@ Two things never loosen with `unattended: true`: axioms are never ratified by th
 # Hard core, declared assumptions, and protective belt
 
 **Version:** 1.0 · **Ratified by user:** {date}
-Rule: critics may attack the belt every round. Attacks on the core are logged, not adjudicated on the spot; review at every 3rd accumulated same-direction attack (g2g-status). Declared assumptions are exempt from refutation — attacks go to the silent ledger, surfaced only at audits.
+Rule: critics may attack the belt every round. Attacks on the core are logged, not adjudicated on the spot; review at every 3rd accumulated same-direction attack (g2g-status). When the human answers an attack, the answer is copied into its row, verbatim — a text cites an attack only together with that answer (methodology §2). Declared assumptions are exempt from refutation — attacks go to the silent ledger, surfaced only at audits.
 Formal IDs: items that are to be **used in derivation** additionally receive a formal ID in `07_theory/axioms.md` (axioms A-01…, base definitions D-01…), `pending` until the human ratifies the formal wording; a derivation may cite only `ratified` IDs. This file stays the plain-language source those IDs point back to.
 
 ## Hard core (protected assumptions — ratification is a human gate; fact-checked first)
@@ -188,8 +192,8 @@ Rule: each entry points to the human's own words (file + section or line) and re
 | U-1 | {date} | {00_programme.md → Field conventions and standing directions} | {e.g. "pre-registration rituals are not expected in this field; do not ask for them"} | orchestrator and every seat |
 
 ## Attacks on the core (log only)
-| date | axiom | attack summary | source critic |
-|---|---|---|---|
+| date | axiom | attack summary | source critic | the human's answer (verbatim · date · where ruled — blank until given) |
+|---|---|---|---|---|
 
 ## Corrected facts (deductions must not contradict these)
 - {fact} — corrected {date}, source: {ref}
@@ -248,7 +252,7 @@ Precedents are not law: they exist so the tenth tribunal need not reinvent the f
 
 | ID | pattern (which seats, which verdicts collide) | defense outcome | provisional ruling | first seen | date |
 |---|---|---|---|---|---|
-| CR-1 | the same target sentence is ruled "kill" by one seat and "weaken" by another | the defense conceded to both | execute the kill; keep the replacement path offered by the "weaken" seat for use in rewriting | methodology v3.0 (seeded at setup) | {date} |
+| CR-1 | the same target sentence is ruled "kill" by one seat and "weaken" by another | the defense conceded to both | the ruling that pins a fault governs (methodology §2): where the kill quotes a false fact, number, citation or step, the sentence dies and the "weaken" seat's wording is kept as a suggestion for the rewrite; where neither ruling pins a fault, the sentence stands unless a freshly spawned defender has conceded, and the weakening is then listed for the human | methodology v3.2 (seeded at setup) | {date} |
 ```
 
 ### 04_log.md
@@ -256,8 +260,8 @@ Precedents are not law: they exist so the tenth tribunal need not reinvent the f
 ```markdown
 # Session log (newest last; a resuming agent reads the last 3 entries and any `RUN open` entry without a `RUN closed` line)
 
-## {date} · {agent/model} · {seat: planning | execution} · {mode: setup | cycle | forge | plan | status | tribunal} · {scripts: available | unavailable} · {unattended: yes | no}
-{one keyword line first — FORGE round n … / CYCLE #n … / PLAN vNNN … / STATUS … / SETUP … / READ-ONLY … (exact keys in g2g-go Step 6) — then `preflight: host … · cwd … · scripts … · writable …`, then what is pending and the handoff notes. In an unattended run the handoff notes ARE the handover: the plain-language digest is written here and every open decision and queue item is in 05_plans/decision-bar.md, never left on screen only}
+## {date} · {agent/model} · {seat: planning | execution} · {mode: setup | cycle | forge | plan | status | tribunal | draft} · {scripts: available | unavailable} · {unattended: yes | no}
+{one keyword line first — FORGE round n … / CYCLE #n … / PLAN vNNN … / STATUS … / SETUP … / READ-ONLY … / DRAFT <name> v<n> … (exact keys in g2g-go Step 6) — then `preflight: host … · cwd … · scripts … · writable …`, then what is pending and the handoff notes. In an unattended run the handoff notes ARE the handover: the plain-language digest is written here and every open decision and queue item is in 05_plans/decision-bar.md, never left on screen only}
 
 ## {date} · {agent/model} · {seat: planning | execution} · {mode} · {scripts: available | unavailable} · {unattended: yes | no}
 RUN open · {date time} · launch instruction: {none | run it full | wind down at X%}
@@ -327,11 +331,11 @@ Sellability = one clearly stated contribution, venue-shaped, retellable in two s
 ```markdown
 # Tribunal {#NN | ST-NN}: {object} · {date}
 
-**Mode:** {cycle | plan} · **Severity:** {tier} · **Configuration:** {N critics; defender: none / fresh / g2g-defender+data} · **Dispatch mode:** {parallel (default) | sequential: order …} · **Rulings in force:** {U-…} · **Precedents loaded:** {CR-1 …}
-War report: {X} objections (logic {}/evidence {}/novelty {}) + {Y} attacks on core + {Z} exempt-logged. Defense: defended {} / partly {} / conceded {} · weakened after a failed no-fault defense: {claims | none}.
+**Mode:** {cycle | plan} · **Severity:** {tier} · **Configuration:** {N critics; the author's side: deducer / fresh defense agent / g2g-defender+data} · **Dispatch mode:** {parallel (default) | sequential: order …} · **Rulings in force:** {U-…} · **Precedents loaded:** {CR-1 …}
+War report: {X} objections (logic {}/evidence {}/novelty {}) + {Y} attacks on core + {Z} exempt-logged. Defense: defended {} / partly {} / conceded {} · unpinned objections left inert, no answer given: {list | none} · weakened after a conceded defense: {claims | none}.
 
 ## I. Kill table (sentence-level; a dead sentence may not be asserted downstream — the replacement column is a suggestion; the author decides what to say instead)
-| # | dead sentence | cause | killer | replacement language (suggestion) |
+| # | dead sentence | cause (the pin: the failing step, or the record / source line quoted) | killer | replacement language (suggestion) |
 |---|---|---|---|---|
 
 (Patrol the five overreach verbs: confirm, guarantee, falsify, vindicate, co-move — and bare numbers used as criteria: a criterion number with no power / precision derivation and no `[GUESS]` mark is prosecuted; a number already marked `[GUESS]` may not bear the weight of a kill — a kill standing only on it is "undecidable", reason stated. Three-value discipline: alive / dead / undecidable(+reason); "not detected" never becomes "refuted". Wording the human has ratified stands.)
@@ -356,7 +360,7 @@ War report: {X} objections (logic {}/evidence {}/novelty {}) + {Y} attacks on co
 
 ## IX. Salvage (→ seed registry, mandatory; if the Forge is open, killed propositions → dead-end library with kind)
 
-{Submission severity only:} ## X. Qualifier-fidelity audit (the translation-layer check: every outward sentence that asserts more than the verdict left standing — a dead sentence restated, or a number, scope or period the results lack; each is a kill-table entry)
+{Submission severity only:} ## X. Qualifier-fidelity audit (the translation-layer check: every outward sentence that asserts more than the verdict left standing — a dead sentence restated, or a number, scope or period the results lack; each row is a correction that returns the sentence to the record — a clean lesser claim or a deletion)
 ```
 
 ### Theory-tribunal verdict (03_records/tribunal-TT-NN.md) — Forge milestone subgraphs
@@ -364,7 +368,7 @@ War report: {X} objections (logic {}/evidence {}/novelty {}) + {Y} attacks on co
 ```markdown
 # Theory tribunal TT-{NN}: {milestone subgraph} · {date}
 
-**Trigger:** {target theorem P-xxxx passed the gate unconditionally (closure) | T = {25} cumulative verified propositions | named by the human} · **Object:** milestone subgraph {list of P- IDs, or "support closure of P-xxxx"} · **Severity:** {tier} · **Configuration:** {3 critics; defender: none (exploratory) / independent, optional (standard) / independent, mandatory, with re-derivation (submission) — at any tier, a fresh one before a no-fault weakening} · **Dispatch mode:** {parallel | sequential: order …} · **Rulings in force:** {U-…} · **Precedents loaded:** {CR-…} · **Model tiering:** {per charter; deviations noted}
+**Trigger:** {target theorem P-xxxx passed the gate unconditionally (closure) | T = {25} cumulative verified propositions | named by the human} · **Object:** milestone subgraph {list of P- IDs, or "support closure of P-xxxx"} · **Severity:** {tier} · **Configuration:** {3 critics and the independent defender, at every tier (re-derivation; `inherit` at submission)} · **Dispatch mode:** {parallel | sequential: order …} · **Rulings in force:** {U-…} · **Precedents loaded:** {CR-…} · **Model tiering:** {per charter; deviations noted}
 
 Rule of the room: the verification gate has already checked every node's derivation. **No seat re-verifies a gated derivation, and this tribunal never changes a node's logical `status`.** Its verdicts land on `empirical_status` and on wording; dispositions belong to the human. Objections to the truth or provability of ratified A-/D- or declared assumptions go to the silent ledger.
 
@@ -386,7 +390,7 @@ For each node **with empirical content** (the target theorem, and nodes whose fa
 | node / result | nearest prior derivation — method family | nearest prior — application domain | similarity | how it differs |
 |---|---|---|---|---|
 
-## IV. Defense (standard: independent defender optional — no round if none is set; submission: mandatory; any tier: a fresh defender before a claim is weakened with no fault shown — claims weakened after it fails are listed here; disputed pure-theory steps are re-derived, not recomputed)
+## IV. Defense (the independent defender, at every tier — the author's side, methodology §2; claims weakened after it concedes are listed here; disputed pure-theory steps are re-derived, not recomputed)
 | objection # | verdict (defended / partly defended / conceded) | one-line reason (from inside the axioms and declared assumptions only; needing a new axiom = concede and route upward) |
 |---|---|---|
 
@@ -400,7 +404,7 @@ For each node **with empirical content** (the target theorem, and nodes whose fa
 | outward sentence | what the verdict left standing | what it asserts beyond that (dead sentence restated / number / scope / period) | fix |
 |---|---|---|---|
 
-(Nothing leaves the building until this table has no open row; a missing qualifier is not a row. At submission severity a result carrying an unadjudicated `[INTERP]` may not be frozen.)
+(Nothing leaves the building until this table has no open row; the absence of a qualifier the record does not carry is not a row; each fix returns the sentence to the record — a clean lesser claim or a deletion. At submission severity a result carrying an unadjudicated `[INTERP]` may not be frozen.)
 
 ## VIII. Dispositions for the human (each also an item in `05_plans/decision-bar.md`)
 - {change an axiom? · add a declared assumption? · accept the proposition as "holds under these axioms and is not seen in reality"? · re-scope?} — background / what you must decide / default / cost of not deciding (+ what it blocks) / where to look
@@ -462,7 +466,7 @@ Updated: {date} · {session}
 
 ### Collaborator one-pager + call notes (via g2g-plan, when a collaborator is on charter)
 
-Rendered by a fresh, isolated agent fed only material stripped of internal jargon (clean author context); passed through the qualifier-fidelity audit before it leaves.
+Made on the writing line (g2g-draft) by one `g2g-writer` from a de-jargonised pack, checked once and revised once; files live in `g2g/08_drafts/<name>/`.
 
 ```markdown
 # One-page brief — {topic} ({date})
@@ -473,6 +477,43 @@ Rendered by a fresh, isolated agent fed only material stripped of internal jargo
 - Answers to have ready (incl. the standard answer to previously fumbled questions): …
 - Decisions wanted from this call: …
 - (After the call: record their rulings VERBATIM, dated → plan inputs; → standing rulings once the human confirms they are standing.)
+```
+
+### Written product — pack and review table (`08_drafts/<name>/`; g2g-draft)
+
+```markdown
+# Pack — {name} v{n}
+**Product:** {paper | section | outline | abstract | one-page brief} · **Reader:** {…} · **Venue or use:** {…} · **Language:** {…} · **Length:** {…} · **Parts:** {part → file}
+
+## 1. Claims (copied from the record by `draft_tool.py pack`, never retyped; local numbers — the map to record IDs is `concordance.md`, which the writer does not see)
+[1] {theorem | conditional on … | conjecture | assumption} — {the statement, verbatim, conditions included}
+
+## 2. The human's words (verbatim · location)
+
+## 3. Limits and disclosures (closed list — only what a line of the record, the human's words or the venue's written requirement states; each quoted with that source)
+| limit or disclosure | the line that calls for it (quote · location) | where it is stated (one place, or the places the human names) |
+|---|---|---|
+
+## 4. Criticisms and answers (a criticism enters only with its answer on record)
+| criticism (source) | answer on record (the human's ruling, verbatim + location · or DP-n) |
+|---|---|
+
+## 5. Instructions (structure, order, chosen examples, what this product leaves out — these steer the writer and are never content)
+
+## 6. Writing rules (the human's own, verbatim · location; then format)
+
+## 7. Sources (as the literature ledger holds them: verbatim original · location)
+```
+
+```markdown
+# Review — {name} v{n}
+
+Dispositions: `correct` (a pinned fault — the sentence moves to what the record says) · `stand` · `reword` (same strength) · `weaken` (the defender conceded, or the human ruled — listed for the human) · `strike` (a hedge removed) · `refused` (the writer refused a correction on the record — listed for the human) · `inert` (unpinned and unanswered — nothing changes). A contested pin is ruled `correct` or `stand` on its two quotations, its `author's side` cell beginning `pin contested`.
+
+| # | where | sentence (quote) | finding | against (quote · file — or —) | author's side | disposition | what changed (quote — or —) |
+|---|---|---|---|---|---|---|---|
+
+DRAFT {name} v{n} · parts {p} · findings {n} = {c} corrected + {s} stand + {r} reworded + {w} weakened + {q} refused + {k} unanswered · pins contested {t} · hedges struck {h}
 ```
 
 ---
@@ -678,4 +719,5 @@ Target theorem: {P-xxxx | not yet a node}. Before it passes the gate the closure
 - Budget: {n} agent calls{ · measured subagent tokens {t} (when the seat reports them)} · usage {x}% (all-models weekly reading) | not readable · {n.a. | wound down from 80% | stopped at 100% / platform limit} · run: `RUN open` {date} in 04_log
 - Written this round: E-{xxx} · guidance {date} · TT-{NN} → 03_records/tribunal-TT-{NN}.md (if triggered)
 - Handover queue: [INTERP] {I-…} · REQUIRES NEW AXIOM {pending A-/D- IDs} · out-of-scope knock-ons {cascade-hit nodes …} · suspected injection {source | none}
+- Statements narrowed in repair: {P-xxxx — kept as CJ-xx | DE-xxx; … | none}
 ```
